@@ -43,5 +43,3 @@ On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1
 Create a separate branch for each task and open a pull request into `main`. Ask a teammate to review before merging. Avoid committing raw data or large notebook outputs.
 
 **Group 7:** Katrine Minna Stokkendal Thomsen, Philip Jørgen Maurice Bøgh, Oliver Hemmingsen & Jonas Hoppe.
-
-Document any AI assistance in line with CBS rules and make sure everyone can explain the submitted work.
