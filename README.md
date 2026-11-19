@@ -9,7 +9,7 @@ CBS Applied Machine Learning group project (2026).
 
 **Target:** `Future_AUP`, the observed AUP of the same product in the next period (not an estimate). Models learn the relative change `log(Future_AUP / AUP)`. We use AUP rather than AIP (as in the proposal) because AUP determines which package is the cheapest.
 
-Products are classified as originals, parallel imports or generics (Notebook 01, Section 8). The analysis of parallel import is descriptive; a causal effect on prices would require a different research design.
+Products are assigned estimated types (original, parallel import or generic) using company and drug-name rules (Notebook 01, Section 8). This heuristic classification is used to construct model features; the types are not verified product classifications.
 
 ## Dataset
 Source: [Sundhedsdatabank — Medicinpriser](https://sundhedsdatabank.dk/medicin/medicinpriser-menu).

@@ -33,7 +33,10 @@ Unit of observation after preparation (Notebook 02): one product (`Product_ID`) 
 | Feature | Definition |
 |---|---|
 | `Log_AUP` | log of current AUP |
-| `Return_k` (k = 1, 2, 6, 26) | `log(AUP_t / AUP_{t-k})`; 0 if the earlier price is missing |
+| `1_period` | `log(AUP_t / AUP_{t-1})`; 0 if the earlier price is missing |
+| `2_period` | `log(AUP_t / AUP_{t-2})`; 0 if the earlier price is missing |
+| `3_months` | `log(AUP_t / AUP_{t-6})`; 6 pricing periods (84 days, about 3 months); 0 if the earlier price is missing |
+| `1_year` | `log(AUP_t / AUP_{t-26})`; 26 pricing periods (364 days, about 1 year); 0 if the earlier price is missing |
 | `Volatility_6` | Std. of 1-period log returns over the last 6 periods |
 | `Changes_Last_6` | Number of price changes in the last 6 periods |
 | `Periods_Observed` | Number of periods with a recorded price so far (product age) |
