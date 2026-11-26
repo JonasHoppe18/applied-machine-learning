@@ -21,6 +21,8 @@ Unit of observation after preparation (Notebook 02): one product (`Product_ID`) 
 
 AUP is the pharmacy retail price. AIP is the pharmacy purchase price. The model uses AUP histories.
 
+41 gene-therapy packages (mostly Zolgensma) are listed at 9,999,989.95 DKK in every period they appear. This looks like a ceiling in the price list rather than a market price. They stay in the data; Notebook 04 reports DKK errors with and without them.
+
 ## What the model predicts
 
 | Variable | Meaning |
@@ -42,6 +44,7 @@ AUP is the pharmacy retail price. AIP is the pharmacy purchase price. The model 
 | `Periods_Observed` | Number of periods with a recorded price so far (length of the recorded history) |
 | `Periods_Since_Change` | Periods since the price last changed |
 | `Has_Previous_AUP` | 1 if the price in the previous period exists (filter for established products) |
+| `Has_1_year` | 1 if the price 26 periods earlier exists, so a filled zero in `1_year` can be told apart from a real zero change |
 | `Number_of_Companies`, `Number_of_Products` | Number of distinct company names and product IDs in the comparison group in the current period |
 | `Parallel_Imports_in_Group` | Number of products estimated as parallel imports in the group |
 | `Rel_To_Lowest`, `Rel_To_Median` | Log of current AUP divided by the group minimum or median |
@@ -67,4 +70,4 @@ AUP is the pharmacy retail price. AIP is the pharmacy purchase price. The model 
 
 ## Checks on timing
 
-Notebook 02 checks targets and historical inputs against the source dates. We keep gaps in the time series so each lag covers the intended number of 14-day periods. Fixed fill values apply to missing inputs. Current and target prices require observations. We learn category values and scaling from training data and use 2021–2025 for the final refit.
+Notebook 02 checks targets and historical inputs against the source dates. We keep gaps in the time series so each lag covers the intended number of 14-day periods. Fixed fill values apply to missing inputs. Current and target prices require observations. We learn category values and scaling from training data. Hyperparameters are tuned with two time-based folds inside 2021–2024 (validate on 2023, then on 2024); 2025 is used once, to select a model; 2021–2025 is used for the final refit, which is tested once on 2026.
