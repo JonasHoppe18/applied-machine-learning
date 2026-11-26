@@ -4,9 +4,13 @@ CBS Applied Machine Learning group project (2026).
 
 **Business question:** How can patients in Denmark avoid paying more than necessary for their medicine?
 
-**ML question:** Can we predict next 14-day period's pharmacy price (AUP) for each medicine package from its price history and the prices of comparable packages (same active ingredient, strength, package size and dosage form), so that we can point to the package that will be cheapest more often than by assuming unchanged prices?
+**ML question:** Can we predict the next 14-day pharmacy price (AUP) of each medicine package from its price history and the prices of comparable packages (same active ingredient, strength, package size and dosage form), so that we point to the package that will be cheapest more often than by assuming prices stay the same?
 
-The aim is to give patients an idea of next period's package prices. The study covers package prices before personal reimbursement and uses groups based on product details. Notebook 04 explains what this means for patient use.
+**Use case:** A patient who takes the same medicine regularly can often choose between several packages with the same active ingredient, strength, package size and dosage form. Before the next pricing period, the model points to the package expected to be cheapest. The patient can then ask the pharmacy for that package.
+
+**What success looks like:** The model finds the cheapest package more often than the persistence baseline (unchanged prices), and the patient pays less on average when following it.
+
+The study covers package prices before personal reimbursement and uses groups based on product details. Notebook 04 explains what this means for patient use.
 
 ## Data
 
