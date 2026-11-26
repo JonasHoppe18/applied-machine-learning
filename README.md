@@ -14,7 +14,7 @@ The study covers package prices before personal reimbursement and uses groups ba
 
 ## Data
 
-The source is the [Sundhedsdatabank Medicinpriser dataset](https://sundhedsdatabank.dk/medicin/medicinpriser-menu), published on 28 September 2026. Save the CSV as `data/raw/medicinpriser-udgivet-28092026.xlsx - Medicinpriser data.csv`. Git excludes raw and processed data.
+The source is the [Sundhedsdatabank Medicinpriser dataset](https://sundhedsdatabank.dk/medicin/medicinpriser-menu), published on 28 September 2026. Save the CSV as `data/raw/medicinpriser-udgivet-28092026.xlsx - Medicinpriser data.csv`.
 
 See the [data dictionary](docs/data_dictionary.md) for columns, model inputs and evaluation terms.
 
@@ -29,7 +29,7 @@ python -m pip install -r requirements.txt
 jupyter lab
 ```
 
-On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1`. The package versions used for the verified run are in `requirements-lock.txt`. Python and platform details are in `reports/run_environment.json`.
+On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1`. The package versions used for the verified run are in `requirements-lock.txt`.
 
 ## Run the notebooks
 
