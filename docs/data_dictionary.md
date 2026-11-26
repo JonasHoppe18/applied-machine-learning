@@ -52,7 +52,7 @@ AUP is the pharmacy retail price. AIP is the pharmacy purchase price. The model 
 | `Was_Cheapest_Prev` | Cheapest in the group in the previous period |
 | `Lowest_Change_1` | log change of the group's lowest price since the previous period |
 | `Companies_Change_1` | Change in number of companies since the previous period |
-| `Product_Type` | Estimated type: Original, Parallel import or Generic (Notebook 01, Section 5) |
+| `Product_Type` | Estimated type: Original, Parallel import or Generic (Notebook 01, Part 5) |
 | `ATC_Group` | First character of the ATC code, representing a broad therapeutic group |
 | `Target_Month` | Month of the target period |
 
