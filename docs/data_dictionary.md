@@ -19,16 +19,16 @@ Unit of observation after preparation (Notebook 02): one product (`Product_ID`) 
 | Indikator | `Indicator` | AIP, AUP, DDD or AUP_pr_DDD | Only **AUP** rows are used |
 | 20210809 … 20260928 | `AUP` per `Date` | Price per period | Price history and target |
 
-**AUP vs AIP.** AIP is the pharmacy purchase price; AUP is the pharmacy retail price, derived from AIP through regulated mark-ups, fees and VAT. We use AUP because it determines which package is the cheapest in a substitution group. AIP for the target period is never used (it would reveal the target).
+AUP is the pharmacy retail price. AIP is the pharmacy purchase price. The model uses AUP histories.
 
-## Targets
+## What the model predicts
 
-| Variable | Definition | Available at prediction time? |
-|---|---|---|
-| `Future_AUP` | The **actually observed** AUP of the same product in the next period (`shift(-1)` per product). Not an estimate. | No – target, used for evaluation (DKK) |
-| `Log_Change` | `log(Future_AUP / AUP)`; 0 = unchanged price | No – target the models learn |
+| Variable | Meaning |
+|---|---|
+| `Future_AUP` | The recorded AUP for the same package in the following 14-day period. We use it to score predictions in DKK. |
+| `Log_Change` | The change the model learns: `log(Future_AUP / AUP)`. Zero means the price stayed the same. |
 
-## Features (all known at the prediction date)
+## Model inputs
 
 | Feature | Definition |
 |---|---|
@@ -37,37 +37,34 @@ Unit of observation after preparation (Notebook 02): one product (`Product_ID`) 
 | `2_period` | `log(AUP_t / AUP_{t-2})`; 0 if the earlier price is missing |
 | `3_months` | `log(AUP_t / AUP_{t-6})`; 6 pricing periods (84 days, about 3 months); 0 if the earlier price is missing |
 | `1_year` | `log(AUP_t / AUP_{t-26})`; 26 pricing periods (364 days, about 1 year); 0 if the earlier price is missing |
-| `Volatility_6` | Std. of 1-period log returns over the last 6 periods |
+| `Volatility_6` | How much one-period log price changes vary over the last six periods (standard deviation) |
 | `Changes_Last_6` | Number of price changes in the last 6 periods |
-| `Periods_Observed` | Number of periods with a recorded price so far (product age) |
+| `Periods_Observed` | Number of periods with a recorded price so far (length of the recorded history) |
 | `Periods_Since_Change` | Periods since the price last changed |
 | `Has_Previous_AUP` | 1 if the price in the previous period exists (filter for established products) |
-| `Number_of_Companies`, `Number_of_Products` | Competitors in the comparison group in the current period |
-| `Parallel_Imports_in_Group` | Number of parallel-imported products in the group |
-| `Rel_To_Lowest`, `Rel_To_Median` | log of AUP relative to the group's lowest / median AUP |
+| `Number_of_Companies`, `Number_of_Products` | Number of distinct company names and product IDs in the comparison group in the current period |
+| `Parallel_Imports_in_Group` | Number of products estimated as parallel imports in the group |
+| `Rel_To_Lowest`, `Rel_To_Median` | Log of current AUP divided by the group minimum or median |
 | `Price_Rank`, `Is_Cheapest` | Rank in the group (1 = cheapest) and cheapest indicator |
 | `Was_Cheapest_Prev` | Cheapest in the group in the previous period |
 | `Lowest_Change_1` | log change of the group's lowest price since the previous period |
 | `Companies_Change_1` | Change in number of companies since the previous period |
-| `Product_Type` | Original / Parallel import / Generic (heuristic, Notebook 01 Section 8) |
-| `ATC_Group` | First level of the ATC code |
+| `Product_Type` | Estimated type: Original, Parallel import or Generic (Notebook 01, Section 5) |
+| `ATC_Group` | First character of the ATC code, representing a broad therapeutic group |
 | `Target_Month` | Month of the target period |
 
-Comparison group = active ingredient + strength + package size + dosage form. These approximate, but are not identical to, the official substitution groups.
+## Evaluation terms
 
-## Leakage safeguards
+| Term | Meaning |
+|---|---|
+| Comparison group | Packages with the same active ingredient, strength, package size and dosage form. |
+| Established candidate | A product seen in training (or in the development data for the final model) with a recorded price in the previous period. Scoring also requires the recorded next price. |
+| Group-period | One comparison group in one 14-day period. We score cheapest-product choices when at least two company names are represented among the eligible candidates. |
+| Correct Product | The chosen product's actual next price is within 0.01 DKK of the cheapest eligible price. If predictions tie, we sort by company and product number to pick consistently. |
+| Regret | The chosen package's actual next price minus the cheapest eligible price, in DKK. |
+| Wider benchmark | We keep the same choices and group-periods, then compare each choice with the cheapest recorded next price in the prepared test data. Those rows have a current price and complete group details. |
+| Missing next prices | We count established candidates without a recorded next price and how many evaluated group-periods they affect. |
 
-- Chronological split on `Target_Date`: train 2021–2024, validation 2025, test 2026.
-- All history features are computed with backward shifts and checked against direct date look-ups (Notebook 02, Section 9.1).
-- Missing history values are filled with fixed neutral values (no learned parameters).
-- Scaling is fitted inside the model pipelines on training data only. Dummy columns are constructed outside the pipelines using categories fixed from the training data (development data for the final refit).
+## Checks on timing
 
-## Decision evaluation population
-
-- **Established candidates:** products present in the fitted model's training/development dataset and with an observed AUP in the previous period (`Has_Previous_AUP = 1`). The main evaluation also requires an observed `Future_AUP`.
-- **Eligible group-period:** a comparison group and `Target_Date` with at least two companies among those candidates. Correct Product compares the selected candidate's realised price with the minimum realised price in this same subset, using a 0.01 DKK tolerance.
-- **Observed-price sensitivity:** keep the selected candidates and eligible group-periods fixed, but compare their realised prices with all observed `Future_AUP` values in `aup_val.csv` or `aup_test.csv`. These files still require a known current price and complete grouping information. The check does not evaluate a new choice policy or include unobserved future prices or products absent at the current date.
-- **Missing-label coverage:** count established candidates in the separately saved missing-future files and the evaluated group-periods they touch. These counts do not establish the size or direction of selection bias.
-- **Loss warning:** for a uniquely cheapest current candidate, predict a loss only when its predicted price is more than 0.01 DKK above the lowest predicted price among eligible candidates. A different selected product ID at a tied price is not a loss.
-
-Hyperparameter tuning uses MAE of `Log_Change`, while final model selection uses Correct Product on 2025. Retrospective year checks reuse settings selected on 2025. The 2026 evaluation corrections and sensitivity checks were made after inspecting the initial holdout results; the holdout was not used to change features, model families or hyperparameter grids.
+Notebook 02 checks targets and historical inputs against the source dates. We keep gaps in the time series so each lag covers the intended number of 14-day periods. Fixed fill values apply to missing inputs. Current and target prices require observations. We learn category values and scaling from training data and use 2021–2025 for the final refit.
